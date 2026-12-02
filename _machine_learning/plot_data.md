@@ -171,6 +171,159 @@ loess. The process file uses `lowess`.
 
 **Process file**: `project_lucas_2009/process/plot/plot_filter_spectra.json`
 
+## Correlation plots
+
+Two processes, both under the root process `plot`, show how features relate before you model them:
+
+- `plot_correlation_matrix`: every feature against every other feature.
+- `plot_correlation_spectrum`: every indicator against every spectral column, drawn along the spectrum.
+
+### Shared parameters
+
+| Parameter | Default | Description |
+|---|---|---|
+| `project_root_fp` | | folder of the parquet to read |
+| `dataframe` | `raw` | `raw` = the selected dataset; `previous` = the latest dataframe in `.previous_dataframe` (see [The previous dataframe][previous_dataframe]); or a parquet file name in `project_root_fp` (`.parquet` optional) |
+| `test_size` | 0.2 | fraction of samples held out and **left out** of the correlation. The split is the same sample-id hash split that band selection and regression use, so a correlation used to choose features never sees the test samples. 0 = all samples |
+| `targetfeaturesymbols` | `default` | plot symbol set (or JSON file) for labels and colours; features without a symbol are labelled by column name |
+| `transformation` | `default` | indicator transformation applied before the **Pearson** correlation only. `default` = the predefined transformation per indicator (log for skewed indicators such as c-org and n-tot); `none` skips all |
+| `spearman` | true | Spearman rank correlation |
+| `pearson` | false | Pearson correlation |
+| `colormap` | `default` | matrix: `Spectral`, red (−1) – yellow (0) – blue (+1); spectrum: the symbol colour of each indicator. Or any matplotlib colormap name |
+| `show` | true | show the plot |
+| `save` | false | save the png and the correlation table(s) as csv to `<project_root_fp>/plot/` |
+
+- At least one of `spearman` and `pearson` must be true. With both, you get both in one run.
+- Correlation is **pairwise**: each pair uses the samples where both have a value. The plots print the n
+  (for the matrix as the min–max over all pairs).
+- There is no `standardisation` parameter: a linear rescaling changes neither Pearson nor Spearman.
+  Spearman is rank based, so a monotone transformation (log) does not change it either. Only Pearson
+  depends on `transformation`.
+- Nominal (class) columns can't be correlated and are skipped with a warning.
+
+### Plot correlation matrix
+
+**Process file**: `project_lucas_2009/process/correlation/correlate_lucas2009_indicators.json`
+(notebook `select_indicator_only.ipynb`)
+
+```json
+{
+  "process": [
+    {
+      "process": "plot_correlation_matrix",
+      "parameters": {
+        "project_root_fp": "./project_lucas_2009/data/indicator/lucas_eu_2009",
+        "dataframe": "raw",
+        "test_size": 0.2,
+        "feature_array": ["cec", "clay", "silt", "sand", "c-org", "n-tot", "ph-water"],
+        "targetfeaturesymbols": "default",
+        "transformation": "default",
+        "colormap": "default",
+        "spearman": true,
+        "pearson": true,
+        "show": true,
+        "save": false
+      }
+    }
+  ]
+}
+```
+
+| Parameter | Default | Description |
+|---|---|---|
+| `feature_array` | empty | features to correlate: indicators, numeric covariates, spectral bands or components. Glob patterns allowed, e.g. `wl_nm_1*`, `pc*`. Empty = all numeric non-spectral columns |
+
+- With both methods: one matrix, **Spearman below and Pearson above the diagonal**, diagonal blank. With
+  one method: the full matrix.
+- Coefficients are written in the cells up to 20 features; above that only the colours.
+- Transformed indicators are labelled `log(…)`. With both methods that label applies to the Pearson
+  (upper) triangle; the figure note says so.
+- The tables are also printed in the cell.
+- Saved files: `correlation_spearman_pearson_<stem>.png` (or `correlation_<method>_<stem>.png`) and
+  `correlation_<method>_<stem>.csv`.
+- Texture fractions (clay + silt + sand = 100 %) are forced to correlate negatively with each other. That
+  is closure of compositional data, not a soil process.
+
+### Plot correlation spectrum
+
+**Process files** (notebook `compile_dataframe.ipynb`), all on
+`./project_lucas_2009/data/compiled/lucas_2009_wetlab_foss-xds_10nm`:
+
+| Process file | Spectral columns correlated |
+|---|---|
+| `correlate_lucas2009_band_spectrum.json` | raw bands |
+| `first-derivative+correlate_lucas2009_spectrum.json` | first derivative |
+| `second-derivative+correlate_lucas2009_spectrum.json` | second derivative |
+| `pca+correlate_lucas2009_spectrum.json` | 10 principal components |
+
+The last three run **two processes in one file**: a preprocessing step that saves a derived dataframe,
+then `plot_correlation_spectrum` with `"dataframe": "previous"`, which picks that dataframe up:
+
+```json
+{
+  "process": [
+    {
+      "process": "spectra_derivative",
+      "parameters": {
+        "project_root_fp": "./project_lucas_2009/data/compiled/lucas_2009_wetlab_foss-xds_10nm",
+        "dataframe": "raw",
+        "derivative": 1
+      }
+    },
+    {
+      "process": "plot_correlation_spectrum",
+      "parameters": {
+        "project_root_fp": "./project_lucas_2009/data/compiled/lucas_2009_wetlab_foss-xds_10nm",
+        "dataframe": "previous",
+        "test_size": 0.2,
+        "indicator_array": ["clay", "c-org", "n-tot", "ph-water"],
+        "band_min": 0,
+        "band_max": 0,
+        "targetfeaturesymbols": "default",
+        "transformation": "default",
+        "colormap": "default",
+        "spearman": true,
+        "pearson": true,
+        "show": true,
+        "save": false
+      }
+    }
+  ]
+}
+```
+
+The second-derivative file sets `"derivative": 2`; the PCA file replaces the first process with
+`spectra_decomposition` (`"method": "pca"`, `"n_components": 10`). The derived dataframes are saved as
+`<stem>.d1.parquet`, `<stem>.d2.parquet` and `<stem>.pca10.parquet` (see [ML preprocessing][ml_preprocess]).
+
+| Parameter | Default | Description |
+|---|---|---|
+| `indicator_array` | empty | indicators (or numeric covariates) to correlate with every spectral column. Empty = all numeric non-spectral columns |
+| `band_min` | 0 | lowest wavelength/wavenumber (or component number) to include; 0 = no limit |
+| `band_max` | 0 | highest wavelength/wavenumber (or component number) to include; 0 = no limit |
+
+- One line per indicator, one panel per method. The strongest |r| per indicator is marked with its band
+  and printed as a table (`strongest band per indicator`).
+- Spectral columns can be bands (`wl_*`, `wn_*`), derivatives (`d<nm>`, plotted at the midpoint
+  wavelength between the two bands), principal components (`pc<n>`), Ward clusters (`wc<n>`) or wavelet
+  coefficients (`wt<n>`). If a dataframe holds several kinds (e.g. a derivative appended to the bands),
+  the last kind, i.e. the latest preprocessing step, is plotted.
+- The title names the preprocessing chain of a derived dataframe (`chain: d1`), otherwise the signal type.
+- Saved files: `correlation_spectrum_<methods>_<stem>.png` and `correlation_spectrum_<method>_<stem>.csv`
+  (bands × indicators).
+
+What to expect:
+
+- **Raw bands** give flat curves: an indicator has about the same r over the whole spectrum. That is
+  overall brightness (albedo), not specific absorption.
+- **Derivatives** remove offset (first) and slope (second) and give stronger, band-specific peaks. The
+  second derivative amplifies noise: smooth first ([Filter raw data][filter]) and trust regions, not single
+  bands.
+- **PCA** is unsupervised: components are ordered by spectral variance, not by relevance to an indicator,
+  so correlations are usually weaker than with derivatives. Components are uncorrelated with each other,
+  which is why the spectrum plot is more useful than a matrix here; the matrix still works with
+  `"feature_array": [..., "pc*"]`.
+
 ## Next step
 
 Proceed to [ML preprocessing][ml_preprocess] to clean and transform the compiled dataset
@@ -181,3 +334,4 @@ Proceed to [ML preprocessing][ml_preprocess] to clean and transform the compiled
 [indicator_units]: {{ site.baseurl }}/lucas_2009/machine_learning/parquet_files/#indicator-units
 [class_filters]: {{ site.baseurl }}/lucas_2009/machine_learning/select_data/#class-filters
 [ml_settings]: {{ site.baseurl }}/lucas_2009/machine_learning/ml_settings/
+[filter]: {{ site.baseurl }}/lucas_2009/machine_learning/ml_preprocess/#filter-raw-data

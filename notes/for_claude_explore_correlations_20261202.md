@@ -188,4 +188,114 @@ Deviations from these instructions:
   has no filter processes.
 - Summary table and bullets use code-output values rounded to 2 decimals (c-org d1 Pearson 0.805 → 0.81).
 
-Open: add the two processes to `_machine_learning/plot_data.md` (LUCAS 2009 reference)? Not done.
+2026-12-02 (later): added section "Correlation plots" to `_machine_learning/plot_data.md` (LUCAS 2009
+reference): shared parameter table with process defaults, `plot_correlation_matrix`
+(`correlate_lucas2009_indicators.json`, notebook `select_indicator_only.ipynb`), `plot_correlation_spectrum`
+(the four `compile_dataframe.ipynb` files, first-derivative two-process JSON in full), saved file names.
+No link to /synthetic/ (README rule: nothing links in).
+
+## Addendum 2026-12-02: new cell 2.2.5 (wavelet), to add to the existing page
+
+The notebook got one more pair of cells (notebook cells 26–27): **2.2.5 Spectra wavelet versus
+indicators**. Add it to `_synthetic/explore_correlations.md` after 2.2.4 and before `## Summary`, in the
+same style as 2.2.3/2.2.4: only the differing first process, then figures, then bullets.
+
+**Process file**: `process/correlation/correlate_synthetic_wavelet_spectrum.json`. Same structure as 2.2.2;
+the first process is:
+
+```json
+{
+  "process": "spectra_wavelet",
+  "parameters": {
+    "project_root_fp": "./project_synthetic/data/compiled/synthetic_calibration_10nm",
+    "dataframe": "raw",
+    "mode": "coefficients",
+    "wavelet": "db4",
+    "level": 3,
+    "details": 0
+  }
+}
+```
+
+It saves `synthetic_calibration_10nm.wt3.parquet` (columns `wt1` .. `wt32`). The suffix carries the level,
+the details and a non-db4 wavelet: `.wt3`, `.wt4d1`, `.wt3-sym8`, `.wd3`. The figure was made before this
+change, so its title still says `chain: wt`; a rerun shows `wt3`. Use the new names in the text. Give a short parameter table for the four wavelet parameters:
+- `mode`: `denoise` keeps the bands and only removes noise (suffix `.wd<level>`). `coefficients` replaces the
+  bands with wavelet coefficients (suffix `.wt<level>[d<details>]`).
+- `wavelet`: a discrete PyWavelets wavelet, default `db4` (Daubechies 4); also `sym8`, `coif3`, `haar`.
+- `level`: decomposition levels, default 3. Each level halves the number of approximation coefficients:
+  211 bands → 32 at level 3 and 19 at level 4. Level 4 is the maximum for 211 bands with `db4`; higher
+  values are capped.
+- `details`: coefficients mode only. The number of detail levels kept next to the approximation, coarsest
+  first; default 0 = approximation only.
+
+Figures:
+- `2.2.5 Spectra wavelet versus indicators wavelet.png`: the input spectra and the 32 approximation
+  coefficients (block label `A3`).
+- `2.2.5 Spectra wavelet versus indicators correlation.png`: the correlation spectrum.
+
+URL-encode spaces as `%20`, like the other images.
+
+What to say:
+- **Compression, not new information.** With `details: 0`, only the approximation coefficients are kept. They
+  are a smoothed, down-sampled copy of the spectrum; the wavelet figure looks like the input spectra squeezed
+  to 32 points. The correlation curves are therefore a coarse copy of the raw-band curves in 2.2.1.
+- The x-axis is the **coefficient index**, not nm. Coefficients run in wavelength order (`wt1` at the short-wave end),
+  but each one is a weighted average of about 8 neighbouring bands, and edge padding adds a few
+  coefficients at both ends. Do not convert indices to wavelengths.
+- Strongest |r| (Spearman / Pearson, Pearson on the default log-transformed c-org, n-tot, ec):
+
+  | Indicator | Spearman | Pearson |
+  |---|---|---|
+  | c-org | 0.56 | 0.62 (wt8) |
+  | n-tot | 0.54 | 0.60 (wt8) |
+  | ec | 0.22 | 0.26 (wt32) |
+  | ph-water | −0.38 | −0.38 (wt23) |
+  | clay | −0.26 | −0.27 (wt8) |
+
+  These are practically identical to the raw bands (c-org 0.62 at 600 nm, n-tot 0.61, ec 0.26, pH −0.37,
+  clay −0.28). The point is the same information from 32 features instead of 211. The gain comes later,
+  in modelling: fewer, less noisy, less collinear predictors.
+- One sentence each on the alternatives:
+  - `details` > 0 adds sharp features (detail coefficients), but they come in blocks after the
+    approximation, so the correlation plot no longer runs in wavelength order.
+  - `mode: denoise` is a smoothing filter that keeps the bands. It is the natural fix for the noisy second
+    derivative in 2.2.3: run the wavelet denoise first, then the derivative.
+
+Also update:
+- `## Summary` table: add a column `Wavelet (32)` with the Pearson values above (0.62 wt8, 0.60 wt8,
+  0.26 wt32, −0.38 wt23, −0.27 wt8). Leave the bold marks where they are.
+- Any intro text or synopsis row that lists the steps as "raw / derivatives / PCA": add wavelet.
+- The work log in this file.
+
+Then serve again and check the two new images render.
+
+## Work log 2026-12-02: addendum 2.2.5
+
+- `_synthetic/explore_correlations.md`: new section 2.2.5 after 2.2.4 (differing first process
+  `spectra_wavelet`, 4-parameter table with code defaults (`mode` default is `denoise`), both figures,
+  compression/index/table bullets, `details` and `denoise` alternatives). Summary table: column
+  `Wavelet (32)` plus one closing sentence. Excerpt and chain-id list (`wt`) updated.
+  Synopsis row has no method list; unchanged.
+- Numbers checked against the correlation figure (notebook cell 27 has no saved output) and the
+  coefficient counts against PyWavelets (db4: 211 → 109 → 58 → 32 → 19; max level 4).
+- Built locally: all 10 images resolve.
+
+## Reply from the code repo to `comments_from_xspatula_lucas_docs_20261202.md` (2026-12-02)
+
+1. **PCA fitted on all samples. No code change; correct the claim on the page instead.** Every
+   preprocessing step that is fitted on the data, not just PCA, uses all samples in the exploratory
+   processes: PCA, mean-centring/autoscaling (column means), MSC (mean spectrum), variance threshold and Ward
+   clustering. All of these are unsupervised: no indicator value is used, so nothing about the test
+   indicators leaks in. `regression_modeling` refits the whole `preprocessing_chain` on the training samples
+   only, so the reported model metrics are clean. Band selection on a `.pca10` parquet sees component scores
+   whose loadings were shaped partly by test spectra, which is a mild, unsupervised effect on its CV scores
+   only. Wording for the page: "the correlation is computed on the training samples; the PCA itself is fitted
+   on all spectra (unsupervised, no indicator values used). The final model refits it on the training
+   samples only". Remove or qualify "never sees the test samples" wherever it refers to PCA.
+2. **Variance printed with 2 decimals now.** The synthetic run gives 99.97 %, not 100.0 %. Update the 2.2.4 text:
+   drop "rounds to 100 %" and say 99.97 % (nearly everything, because the spectra are mixes of a few
+   sources). The figure still shows 100.0 % until it is re-made; say that, or ask the user for a new figure.
+3. **Wavelet suffix fixed** as you suggested: `.wt3`, `.wt4d1`, `.wt3-sym8`, `.wd3` (`Wavelet_abbrev`,
+   `DERIVED_STEM_RE`). Old `.wt`/`.wd` files are still recognised. If the LUCAS reference pages
+   (`_machine_learning/…`) mention `.wt`/`.wd`, update them.

@@ -5,7 +5,7 @@ sidebar:
   nav: "synthetic"
 permalink: /synthetic/correlations/
 author_profile: false
-excerpt: "Correlate the indicators with each other, and with the spectra: raw bands, first and second derivative, and principal components."
+excerpt: "Correlate the indicators with each other, and with the spectra: raw bands, first and second derivative, principal components and wavelet coefficients."
 date: 2026-12-02
 last_modified_at: 2026-12-02
 ---
@@ -26,7 +26,7 @@ Both processes read a compiled parquet file and share these parameters:
 
 | Parameter | Value in the notebook | Meaning |
 |---|---|---|
-| `project_root_fp` | `./project_synthetic/data/compiled/synthetic_calibration_10nm` | the compiled calibration set |
+| `project_root_fp` | `./[...]/synthetic_calibration_10nm` | the compiled calibration set |
 | `dataframe` | `raw` or `previous` | `raw` = the compiled set; `previous` = the latest dataframe saved by an earlier process; or a parquet file name |
 | `test_size` | 0.2 | the 20 % holdout is **left out**. It is the same sample-id split as band selection and modelling use, so correlations used to choose features never see the test samples. 0 = use all samples. Hence n = 1600 of 2000 |
 | `targetfeaturesymbols` | `default` | labels and colours of the indicators |
@@ -37,7 +37,7 @@ Both processes read a compiled parquet file and share these parameters:
 
 Correlation is **pairwise**: each pair uses the samples where both have a value. Clay (and silt, sand) has n = 1239 because texture is missing for part of the samples; the other indicators have n = 1600. The figures print the n.
 
-There is no `standardisation` parameter, on purpose. Standardisation is a linear rescaling and changes neither Pearson nor Spearman. Spearman is rank based, so a monotone transformation such as the log does not change it either. Only Pearson changes with the transformation.
+There is no `standardisation` parameter as it changes neither Pearson nor Spearman. Spearman is rank based, so a monotone transformation such as the log does not change it either. Only Pearson changes with the transformation.
 
 ## 2.1 Indicator correlations
 
@@ -104,7 +104,7 @@ Indicators correlate with the spectra because different constituents absorb in d
 | `indicator_array` | c-org, n-tot, ec, ph-water, clay | indicators to correlate with every spectral column. Empty = all numeric non-spectral columns |
 | `band_min`, `band_max` | not set | limit the wavelength (or component) range; 0 = no limit |
 
-The spectral columns can be bands (`wl_nm_*`), derivatives (`d<nm>`, plotted at the midpoint wavelength), principal components (`pc<n>`), Ward clusters (`wc<n>`) or wavelet coefficients (`wt<n>`). The figure title names the preprocessing chain of the input (`chain: d1`, `d2`, `pca10`), or the signal type for raw bands.
+The spectral columns can be bands (`wl_nm_*`), derivatives (`d<nm>`, plotted at the midpoint wavelength), principal components (`pc<n>`), Ward clusters (`wc<n>`) or wavelet coefficients (`wt<n>`). The figure title names the preprocessing chain of the input (`chain: d1`, `d2`, `pca10`, `wt`), or the signal type for raw bands.
 
 ### 2.2.1 Raw spectral bands versus indicators
 
@@ -245,19 +245,71 @@ It saves `synthetic_calibration_10nm.pca10.parquet`. The figure shows the input 
 
 Why a spectrum plot and not a matrix for PCA? The matrix would spend most cells on component × component pairs, which are ~0 by construction because principal components are uncorrelated. If you want the indicators and components side by side anyway, `plot_correlation_matrix` with `"feature_array": ["c-org", "n-tot", "ec", "ph-water", "clay", "pc*"]` and `"dataframe": "previous"` does it.
 
+### 2.2.5 Spectra wavelet versus indicators
+
+Cell 2.2.5 compresses the raw spectra with a discrete wavelet transform and correlates the wavelet coefficients with the five indicators.
+
+**Process file**: `process/correlation/correlate_synthetic_wavelet_spectrum.json`. Same structure as 2.2.2, but the first process is:
+
+```json
+{
+  "process": "spectra_wavelet",
+  "parameters": {
+    "project_root_fp": "./project_synthetic/data/compiled/synthetic_calibration_10nm",
+    "dataframe": "raw",
+    "mode": "coefficients",
+    "wavelet": "db4",
+    "level": 3,
+    "details": 0
+  }
+}
+```
+
+| Parameter | Value | Meaning |
+|---|---|---|
+| `mode` | `coefficients` | `denoise` (the default) keeps the bands and only removes noise (suffix `.wd`); `coefficients` replaces the bands with wavelet coefficients (suffix `.wt`) |
+| `wavelet` | `db4` | a discrete PyWavelets wavelet; default `db4` (Daubechies 4), also e.g. `sym8`, `coif3`, `haar` |
+| `level` | 3 | decomposition levels, default 3. Each level halves the number of approximation coefficients: 211 bands → 32 at level 3, 19 at level 4. Level 4 is the maximum for 211 bands with `db4`; higher values are capped |
+| `details` | 0 | coefficients mode only: the number of detail levels kept next to the approximation, coarsest first. 0 (default) = approximation only |
+
+It saves `synthetic_calibration_10nm.wt.parquet`, with columns `wt1` … `wt32`. The first figure shows the input spectra and the 32 approximation coefficients (block `A3`):
+
+![Input spectra and their 32 wavelet approximation coefficients]({{ "/assets/media/synthetic/2.2.5%20Spectra%20wavelet%20versus%20indicators%20wavelet.png" | relative_url }})
+
+![Correlation of the wavelet coefficients with five indicators]({{ "/assets/media/synthetic/2.2.5%20Spectra%20wavelet%20versus%20indicators%20correlation.png" | relative_url }})
+
+- **Compression, not new information.** With `details: 0` only the approximation coefficients are kept. They are a smoothed, down-sampled copy of the spectrum: the wavelet figure looks like the input spectra squeezed to 32 points, and the correlation curves are a coarse copy of the raw-band curves in 2.2.1.
+- The x-axis is the **coefficient index**, not nm. The coefficients run in wavelength order (`wt1` at the short-wave end), but each is a weighted average of about 8 neighbouring bands, and edge padding adds a few coefficients at both ends. Do not convert indices to wavelengths.
+- Strongest |r|:
+
+  | Indicator | Spearman | Pearson |
+  |---|---|---|
+  | c-org | 0.56 | 0.62 (wt8) |
+  | n-tot | 0.54 | 0.60 (wt8) |
+  | ec | 0.22 | 0.26 (wt32) |
+  | ph-water | −0.38 | −0.38 (wt23) |
+  | clay | −0.26 | −0.27 (wt8) |
+
+  Practically identical to the raw bands (c-org 0.62, n-tot 0.61, ec 0.26, pH −0.37, clay −0.28). The point is the same information from 32 features instead of 211. The gain comes later, in modelling: fewer, less noisy and less collinear predictors.
+
+Two alternatives:
+
+- `details` > 0 adds sharp features (the detail coefficients), but they come in blocks after the approximation, so the correlation plot no longer runs in wavelength order.
+- `mode: denoise` is a smoothing filter that keeps the bands. It is the natural fix for the noisy second derivative in 2.2.3: denoise with the wavelet first, then derive.
+
 ## Summary
 
 Strongest |r| per indicator (Pearson, transformed indicators):
 
-| Indicator | Raw bands | 1st derivative | 2nd derivative | PCA (10) |
-|---|---|---|---|---|
-| c-org | 0.62 (600 nm) | **0.81** (d2255) | −0.75 (d1720) | 0.52 (pc1) |
-| n-tot | 0.61 (610 nm) | 0.71 (d2255) | **−0.71** (d2060) | 0.52 (pc1) |
-| ec | 0.26 (2500 nm) | 0.34 (d1715) | **0.44** (d1700) | −0.22 (pc10) |
-| ph-water | −0.37 (1720 nm) | **0.73** (d2325) | 0.63 (d2270) | −0.44 (pc5) |
-| clay | −0.28 (610 nm) | **0.59** (d2325) | −0.54 (d1910) | 0.38 (pc3) |
+| Indicator | Raw bands | 1st derivative | 2nd derivative | PCA (10) | Wavelet (32) |
+|---|---|---|---|---|---|
+| c-org | 0.62 (600 nm) | **0.81** (d2255) | −0.75 (d1720) | 0.52 (pc1) | 0.62 (wt8) |
+| n-tot | 0.61 (610 nm) | 0.71 (d2255) | **−0.71** (d2060) | 0.52 (pc1) | 0.60 (wt8) |
+| ec | 0.26 (2500 nm) | 0.34 (d1715) | **0.44** (d1700) | −0.22 (pc10) | 0.26 (wt32) |
+| ph-water | −0.37 (1720 nm) | **0.73** (d2325) | 0.63 (d2270) | −0.44 (pc5) | −0.38 (wt23) |
+| clay | −0.28 (610 nm) | **0.59** (d2325) | −0.54 (d1910) | 0.38 (pc3) | −0.27 (wt8) |
 
-The derivatives roughly double the correlation compared to raw bands. The first derivative is the safer of the two here, because the second derivative of unsmoothed spectra is noisy. See [Plot data][lucas_plot] for the other plot processes.
+The derivatives roughly double the correlation compared to raw bands. The first derivative is the safer of the two here, because the second derivative of unsmoothed spectra is noisy. The wavelet approximation matches the raw bands with a seventh of the features. See [Plot data][lucas_plot] for the other plot processes.
 
 ## Next step
 
