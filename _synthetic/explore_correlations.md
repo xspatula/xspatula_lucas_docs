@@ -233,7 +233,7 @@ Cell 2.2.4 applies Principal Component Analysis (PCA) to the raw spectra and cor
 }
 ```
 
-It saves `synthetic_calibration_10nm.pca10.parquet`. The figure shows the input spectra and their 10 component scores; the title reports the share of the spectral variance the components capture: 99.97 %, nearly everything, because the synthetic spectra are mixes of a few source spectra. (The figure below was made before the share was printed with two decimals and still shows 100.0 %.)
+It saves `synthetic_calibration_10nm.pca10.parquet`. The figure shows the input spectra and their 10 component scores; the title reports the share of the spectral variance the components capture: 99.97 %, nearly everything, because the synthetic spectra are mixes of a few source spectra.
 
 The correlation is computed on the training samples only, but the PCA itself is fitted on all 2000 spectra, test samples included. That is harmless here: PCA is unsupervised and uses no indicator values. The final model refits the PCA on the training samples only (see [Model][model]).
 
@@ -274,7 +274,7 @@ Cell 2.2.5 compresses the raw spectra with a discrete wavelet transform and corr
 | `level` | 3 | decomposition levels, default 3. Each level halves the number of approximation coefficients: 211 bands → 32 at level 3, 19 at level 4. Level 4 is the maximum for 211 bands with `db4`; higher values are capped |
 | `details` | 0 | coefficients mode only: the number of detail levels kept next to the approximation, coarsest first. 0 (default) = approximation only |
 
-It saves `synthetic_calibration_10nm.wt3.parquet`, with columns `wt1` … `wt32`. (The figures below were made when the suffix was still plain `.wt`, so the title reads `chain: wt`.) The first figure shows the input spectra and the 32 approximation coefficients (block `A3`):
+It saves `synthetic_calibration_10nm.wt3.parquet`, with columns `wt1` … `wt32`. The first figure shows the input spectra and the 32 approximation coefficients (block `A3`):
 
 ![Input spectra and their 32 wavelet approximation coefficients]({{ "/assets/media/synthetic/2.2.5%20Spectra%20wavelet%20versus%20indicators%20wavelet.png" | relative_url }})
 

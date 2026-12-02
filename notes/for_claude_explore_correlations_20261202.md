@@ -311,3 +311,10 @@ Then serve again and check the two new images render.
    `.wt3.parquet`; chain id `wt3`; note that the figures still show `chain: wt`.
    `_machine_learning/` has no `.wt`/`.wd` mentions; nothing to change there.
 Open: re-make the 2.2.4 PCA figure and the 2.2.5 figures with the new code, then drop the two notes.
+
+## Work log 2026-12-02: re-made figures
+
+- User re-ran cells 2.2.4 and 2.2.5 with the new code and replaced `2.2.4 … pca.png` (title now
+  "PCA 10 (99.97 % variance)") and `2.2.5 … correlation.png` (title now `chain: wt3`).
+- Saved notebook outputs checked: all PCA and wavelet r values unchanged, so no number on the page changed.
+- Removed the two "figure is older" notes from `explore_correlations.md`. Nothing open.
