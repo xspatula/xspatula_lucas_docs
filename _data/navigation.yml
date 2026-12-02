@@ -115,6 +115,8 @@ synthetic:
     children:
       - title: "Compile and inspect"
         url: /synthetic/compile/
+      - title: "Explore correlations"
+        url: /synthetic/correlations/
       - title: "Preprocess"
         url: /synthetic/preprocess/
       - title: "Model"

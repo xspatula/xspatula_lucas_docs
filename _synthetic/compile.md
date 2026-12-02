@@ -87,10 +87,11 @@ See [Plot data][lucas_plot] for all plot options.
 
 ## Next step
 
-[Preprocess][preprocess].
+[Explore correlations][correlations].
 
 [predict]: {{ "/synthetic/predict_register/" | relative_url }}
 [covariates]: {{ "/synthetic/covariates/" | relative_url }}
+[correlations]: {{ "/synthetic/correlations/" | relative_url }}
 [preprocess]: {{ "/synthetic/preprocess/" | relative_url }}
 [lucas_select]: https://xspatula.github.io/xspatula_lucas_docs/lucas_2009/machine_learning/select_data/
 [lucas_parquet]: https://xspatula.github.io/xspatula_lucas_docs/lucas_2009/machine_learning/parquet_files/

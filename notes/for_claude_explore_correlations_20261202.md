@@ -167,3 +167,25 @@ The notebook markdown has typos and two wrong cell numbers; write correct text i
 
 Serve locally (`notes/local_serve_cmd.txt`), check all 8 images render and the nav order, then append a
 dated work log to the end of this file (what was written, files changed).
+
+## Work log 2026-12-02
+
+Written:
+- New page `_synthetic/explore_correlations.md` (`/synthetic/correlations/`): shared-parameter table, 2.1/2.1.1
+  matrix (JSON, parameter, figure, closure explanation), 2.2 intro + spectrum-only parameters, 2.2.1–2.2.4
+  (two-process JSON shown in full for 2.2.2 with `previous` chaining; 2.2.3/2.2.4 only differences),
+  second-derivative warning notice, PCA unsupervised explanation, summary table (Pearson best |r|), Next step.
+  Notebook typos and wrong cell numbers corrected in the text.
+- `_synthetic/compile.md`: Next step → Explore correlations.
+- `_data/navigation.yml`: page added between Compile and inspect and Preprocess.
+- `_config.yml`: `explore_correlations` added to `nav_order: synthetic` (also needed, not in the instructions).
+- `_synthetic/synopsis.md`: run-order table row 4 added, steps renumbered 1–8, "Steps 3–8" text.
+- README.md/index.md: checked, they do not list the individual synthetic pages; unchanged.
+- Built locally: all 8 images resolve, nav order correct.
+
+Deviations from these instructions:
+- Filter link goes to the LUCAS 2009 ML Preprocess page (`#filter-raw-data`); the synthetic Preprocess page
+  has no filter processes.
+- Summary table and bullets use code-output values rounded to 2 decimals (c-org d1 Pearson 0.805 → 0.81).
+
+Open: add the two processes to `_machine_learning/plot_data.md` (LUCAS 2009 reference)? Not done.

@@ -326,6 +326,7 @@ nav_order:
     - setup_database
     - import_data
     - compile
+    - explore_correlations
     - preprocess
     - model
     - predict_register

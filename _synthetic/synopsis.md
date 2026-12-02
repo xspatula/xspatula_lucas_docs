@@ -47,12 +47,13 @@ Before you start, make sure PostgreSQL actually checks passwords: see [Securing 
 | 1 | [Set up the database][setup] | `setup/setup_db.ipynb`, `setup/setup_processes.ipynb` |
 | 2 | [Import the data][import] | `synthetic_dataset/import_data/insert_synthetic_data.ipynb` |
 | 3 | [Compile and inspect][compile] | `project_synthetic/1_compile_dataset.ipynb` |
-| 4 | [Preprocess][preprocess] | `project_synthetic/2_ml_preprocess.ipynb` |
-| 5 | [Model][model] | `project_synthetic/3_ml_model.ipynb` |
-| 6 | [Predict and register][predict] | `project_synthetic/4_ml_predict.ipynb` |
-| 7 | [Covariates][covariates] | `project_synthetic/5_…` to `8_…` |
+| 4 | [Explore correlations][correlations] | `project_synthetic/1_compile_dataset.ipynb` (block 2) |
+| 5 | [Preprocess][preprocess] | `project_synthetic/2_ml_preprocess.ipynb` |
+| 6 | [Model][model] | `project_synthetic/3_ml_model.ipynb` |
+| 7 | [Predict and register][predict] | `project_synthetic/4_ml_predict.ipynb` |
+| 8 | [Covariates][covariates] | `project_synthetic/5_…` to `8_…` |
 
-Steps 1–2 build the database. Steps 3–7 are the machine-learning chain: compile a dataset from the database, preprocess the spectra, train models, validate them on independent samples, register the best one, and test whether location-based information (region, land cover, land use, texture) improves the predictions.
+Steps 1–2 build the database. Steps 3–8 are the machine-learning chain: compile a dataset from the database, explore the correlations, preprocess the spectra, train models, validate them on independent samples, register the best one, and test whether location-based information (region, land cover, land use, texture) improves the predictions.
 
 Each page links to the general machine-learning pages of the LUCAS documentation for the full parameter reference.
 
@@ -63,6 +64,7 @@ Each page links to the general machine-learning pages of the LUCAS documentation
 [setup]: {{ "/synthetic/setup_database/" | relative_url }}
 [import]: {{ "/synthetic/import_data/" | relative_url }}
 [compile]: {{ "/synthetic/compile/" | relative_url }}
+[correlations]: {{ "/synthetic/correlations/" | relative_url }}
 [preprocess]: {{ "/synthetic/preprocess/" | relative_url }}
 [model]: {{ "/synthetic/model/" | relative_url }}
 [predict]: {{ "/synthetic/predict_register/" | relative_url }}
