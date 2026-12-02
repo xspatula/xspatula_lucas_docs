@@ -28,7 +28,7 @@ Both processes read a compiled parquet file and share these parameters:
 |---|---|---|
 | `project_root_fp` | `./[...]/synthetic_calibration_10nm` | the compiled calibration set |
 | `dataframe` | `raw` or `previous` | `raw` = the compiled set; `previous` = the latest dataframe saved by an earlier process; or a parquet file name |
-| `test_size` | 0.2 | the 20 % holdout is **left out**. It is the same sample-id split as band selection and modelling use, so correlations used to choose features never see the test samples. 0 = use all samples. Hence n = 1600 of 2000 |
+| `test_size` | 0.2 | the 20 % holdout is **left out**. It is the same sample-id split as band selection and modelling use, so the test indicator values never enter a correlation used to choose features. 0 = use all samples. Hence n = 1600 of 2000. A preprocessing step that is fitted on the data (PCA in 2.2.4) still uses all spectra; see there |
 | `targetfeaturesymbols` | `default` | labels and colours of the indicators |
 | `transformation` | `default` | indicator transformation, applied to **Pearson only**. `default` log-transforms c-org, n-tot and ec, as on the [compile][compile] page; `none` skips it |
 | `spearman`, `pearson` | true, true | run one or both methods (process defaults: Spearman true, Pearson false) |
@@ -104,7 +104,7 @@ Indicators correlate with the spectra because different constituents absorb in d
 | `indicator_array` | c-org, n-tot, ec, ph-water, clay | indicators to correlate with every spectral column. Empty = all numeric non-spectral columns |
 | `band_min`, `band_max` | not set | limit the wavelength (or component) range; 0 = no limit |
 
-The spectral columns can be bands (`wl_nm_*`), derivatives (`d<nm>`, plotted at the midpoint wavelength), principal components (`pc<n>`), Ward clusters (`wc<n>`) or wavelet coefficients (`wt<n>`). The figure title names the preprocessing chain of the input (`chain: d1`, `d2`, `pca10`, `wt`), or the signal type for raw bands.
+The spectral columns can be bands (`wl_nm_*`), derivatives (`d<nm>`, plotted at the midpoint wavelength), principal components (`pc<n>`), Ward clusters (`wc<n>`) or wavelet coefficients (`wt<n>`). The figure title names the preprocessing chain of the input (`chain: d1`, `d2`, `pca10`, `wt3`), or the signal type for raw bands.
 
 ### 2.2.1 Raw spectral bands versus indicators
 
@@ -233,7 +233,9 @@ Cell 2.2.4 applies Principal Component Analysis (PCA) to the raw spectra and cor
 }
 ```
 
-It saves `synthetic_calibration_10nm.pca10.parquet`. The figure shows the input spectra and their 10 component scores; the title reports the share of the spectral variance the components capture. Here it rounds to 100 %, because the synthetic spectra are mixes of a limited set of source spectra.
+It saves `synthetic_calibration_10nm.pca10.parquet`. The figure shows the input spectra and their 10 component scores; the title reports the share of the spectral variance the components capture: 99.97 %, nearly everything, because the synthetic spectra are mixes of a few source spectra. (The figure below was made before the share was printed with two decimals and still shows 100.0 %.)
+
+The correlation is computed on the training samples only, but the PCA itself is fitted on all 2000 spectra, test samples included. That is harmless here: PCA is unsupervised and uses no indicator values. The final model refits the PCA on the training samples only (see [Model][model]).
 
 ![Input spectra and their 10 principal component scores]({{ "/assets/media/synthetic/2.2.4%20Spectra%20PCA%20versus%20indicators%20pca.png" | relative_url }})
 
@@ -267,12 +269,12 @@ Cell 2.2.5 compresses the raw spectra with a discrete wavelet transform and corr
 
 | Parameter | Value | Meaning |
 |---|---|---|
-| `mode` | `coefficients` | `denoise` (the default) keeps the bands and only removes noise (suffix `.wd`); `coefficients` replaces the bands with wavelet coefficients (suffix `.wt`) |
+| `mode` | `coefficients` | `denoise` (the default) keeps the bands and only removes noise (suffix `.wd<level>`, e.g. `.wd3`); `coefficients` replaces the bands with wavelet coefficients (suffix `.wt<level>`, plus `d<details>` when details are kept, e.g. `.wt3`, `.wt4d1`). A wavelet other than `db4` is appended, e.g. `.wt3-sym8`, so runs with different settings do not overwrite each other |
 | `wavelet` | `db4` | a discrete PyWavelets wavelet; default `db4` (Daubechies 4), also e.g. `sym8`, `coif3`, `haar` |
 | `level` | 3 | decomposition levels, default 3. Each level halves the number of approximation coefficients: 211 bands → 32 at level 3, 19 at level 4. Level 4 is the maximum for 211 bands with `db4`; higher values are capped |
 | `details` | 0 | coefficients mode only: the number of detail levels kept next to the approximation, coarsest first. 0 (default) = approximation only |
 
-It saves `synthetic_calibration_10nm.wt.parquet`, with columns `wt1` … `wt32`. The first figure shows the input spectra and the 32 approximation coefficients (block `A3`):
+It saves `synthetic_calibration_10nm.wt3.parquet`, with columns `wt1` … `wt32`. (The figures below were made when the suffix was still plain `.wt`, so the title reads `chain: wt`.) The first figure shows the input spectra and the 32 approximation coefficients (block `A3`):
 
 ![Input spectra and their 32 wavelet approximation coefficients]({{ "/assets/media/synthetic/2.2.5%20Spectra%20wavelet%20versus%20indicators%20wavelet.png" | relative_url }})
 

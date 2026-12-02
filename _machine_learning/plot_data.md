@@ -184,7 +184,7 @@ Two processes, both under the root process `plot`, show how features relate befo
 |---|---|---|
 | `project_root_fp` | | folder of the parquet to read |
 | `dataframe` | `raw` | `raw` = the selected dataset; `previous` = the latest dataframe in `.previous_dataframe` (see [The previous dataframe][previous_dataframe]); or a parquet file name in `project_root_fp` (`.parquet` optional) |
-| `test_size` | 0.2 | fraction of samples held out and **left out** of the correlation. The split is the same sample-id hash split that band selection and regression use, so a correlation used to choose features never sees the test samples. 0 = all samples |
+| `test_size` | 0.2 | fraction of samples held out and **left out** of the correlation. The split is the same sample-id hash split that band selection and regression use, so the test indicator values never enter a correlation used to choose features. 0 = all samples. A fitted preprocessing step in the same file (PCA, meancentring, MSC, Ward clustering) still uses all spectra: unsupervised, no indicator values. `regression_modeling` refits the whole chain on the training samples only |
 | `targetfeaturesymbols` | `default` | plot symbol set (or JSON file) for labels and colours; features without a symbol are labelled by column name |
 | `transformation` | `default` | indicator transformation applied before the **Pearson** correlation only. `default` = the predefined transformation per indicator (log for skewed indicators such as c-org and n-tot); `none` skips all |
 | `spearman` | true | Spearman rank correlation |

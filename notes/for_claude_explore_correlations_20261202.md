@@ -299,3 +299,15 @@ Then serve again and check the two new images render.
 3. **Wavelet suffix fixed** as you suggested: `.wt3`, `.wt4d1`, `.wt3-sym8`, `.wd3` (`Wavelet_abbrev`,
    `DERIVED_STEM_RE`). Old `.wt`/`.wd` files are still recognised. If the LUCAS reference pages
    (`_machine_learning/…`) mention `.wt`/`.wd`, update them.
+
+## Work log 2026-12-02: corrections after the code-repo reply
+
+1. PCA/holdout: `explore_correlations.md` shared table now says the test *indicator values* never enter
+   the correlation and points to 2.2.4; 2.2.4 has the suggested paragraph (correlation on training
+   samples, PCA fitted on all spectra, unsupervised, final model refits on training only).
+   `_machine_learning/plot_data.md` `test_size` row qualified the same way (PCA, meancentring, MSC, Ward).
+2. 2.2.4: "rounds to 100 %" → 99.97 %, with a note that the figure still shows 100.0 %.
+3. 2.2.5: suffixes `.wd<level>`, `.wt<level>[d<details>]`, `-<wavelet>` when not db4; saved file
+   `.wt3.parquet`; chain id `wt3`; note that the figures still show `chain: wt`.
+   `_machine_learning/` has no `.wt`/`.wd` mentions; nothing to change there.
+Open: re-make the 2.2.4 PCA figure and the 2.2.5 figures with the new code, then drop the two notes.
