@@ -1,0 +1,169 @@
+# For Claude: document "2 Explore correlations" of the synthetic tutorial
+
+Date: 2026-12-02. Written from the code repo session that built the two correlation processes.
+
+## Task
+
+Document every cell of **block 2 "Explore correlations"** in
+`../xspatula_lucas/synthetic_dataset/project_synthetic/1_compile_dataset.ipynb` (notebook cells 13–25:
+sections 2, 2.1, 2.1.1, 2.2, 2.2.1–2.2.4) in this docs repo, in the style of the existing synthetic
+tutorial pages (`_synthetic/compile.md` is the model: notebook/process file header, JSON block, parameter
+table, figures, short interpretation, links, "Next step").
+
+Read the notebook yourself for the cell text and outputs; the process files are in
+`../xspatula_lucas/synthetic_dataset/project_synthetic/process/correlation/`. All figures are already in
+`assets/media/synthetic/` (listed below). Do not run any code and do not edit the code repo.
+
+The data are synthetic (see `notes/for_claude_synthetic_docs_20261108.md`): interpret the figures as a
+demonstration of the method, never as soil science findings about real soils.
+
+## Where it goes
+
+- **New page** `_synthetic/explore_correlations.md`, permalink `/synthetic/correlations/`, title
+  "Explore correlations", `sidebar: nav: "synthetic"`, `date` and `last_modified_at` 2026-12-02,
+  front matter otherwise as `_synthetic/compile.md`. A new page, because `compile.md` is already long and
+  block 2 is a topic of its own (it has the same notebook, so say so in the header).
+- `_data/navigation.yml`: add the page to the `synthetic` nav **between "Compile and inspect"
+  (`/synthetic/compile/`) and "Preprocess" (`/synthetic/preprocess/`)**.
+- `_synthetic/compile.md`: change "Next step" to the new page; the new page's "Next step" is
+  [Preprocess].
+- `_synthetic/synopsis.md` (and `README.md`/`index.md` if they list the synthetic pages): add the page
+  where the other pages are listed. Check, do not assume.
+- Section numbers on the page follow the notebook (2.1.1, 2.2.1 …), as `compile.md` does with 1.1–1.3.
+
+## The two processes (both new, root process `plot`)
+
+Both read a compiled parquet (`dataframe`: `raw` = the compiled set, `previous` = the latest saved
+dataframe, or a file name) and share these parameters:
+
+| Parameter | Value in the notebook | Meaning |
+|---|---|---|
+| `project_root_fp` | `./project_synthetic/data/compiled/synthetic_calibration_10nm` | compiled calibration set |
+| `dataframe` | `raw` or `previous` | input dataframe |
+| `test_size` | 0.2 | the 20 % holdout (same sample-id split as band selection and modelling) is **left out**, so correlations used to choose features never see the test samples; 0 = all samples. Hence n = 1600 of 2000 |
+| `targetfeaturesymbols` | `default` | labels and colours of the indicators |
+| `transformation` | `default` | indicator transformation, applied to **Pearson only**. Default log-transforms c-org, n-tot and ec (as on the compile page) |
+| `spearman`, `pearson` | true, true | one or both methods |
+| `colormap` | `default` | matrix: red (−1) – yellow (0) – blue (+1); spectrum: indicator symbol colours |
+| `show`, `save` | true, false | `save` writes the png and the correlation table(s) as csv to `<project_root_fp>/plot/` |
+
+Correlation is pairwise: each pair uses the samples where both have a value. **Clay has n = 1239**
+(missing values), the others 1600; the figures show this.
+
+No `standardisation` parameter, on purpose: standardisation is a linear rescaling and changes neither
+Pearson nor Spearman. Spearman is rank based, so the (monotone) transformation does not change it either;
+only Pearson changes with the transformation.
+
+**`plot_correlation_matrix`** — `feature_array`: features to correlate (indicators, numeric covariates,
+bands or components; glob patterns such as `wl_nm_1*` or `pc*` allowed; empty = all numeric
+non-spectral columns). With both methods one matrix: **Spearman below, Pearson above the diagonal**.
+Coefficients are written in the cells up to 20 features.
+
+**`plot_correlation_spectrum`** — `indicator_array`: indicators to correlate with every spectral
+column; optional `band_min`, `band_max` (0 = no limit). One line per indicator, one panel per method,
+the strongest |r| per indicator marked with its band and printed as a table. Spectral columns can be
+bands (`wl_nm_*`), derivatives (`d<nm>`, plotted at the midpoint wavelength between the two bands),
+principal components (`pc<n>`), Ward clusters (`wc<n>`) or wavelet coefficients (`wt<n>`).
+The title names the preprocessing chain (`chain: d1`, `d2`, `pca10`).
+
+Cells 2.2.2–2.2.4 each run **two processes in one process file**: a preprocessing step
+(`spectra_derivative` with `derivative` 1 or 2, or `spectra_decomposition` with `method: pca`,
+`n_components: 10`) that saves a derived parquet (`….d1.parquet`, `….d2.parquet`, `….pca10.parquet`),
+then `plot_correlation_spectrum` with `dataframe: "previous"`, which picks that parquet up. Show one of
+these two-process JSON files in full (2.2.2) and explain the `previous` chaining; for 2.2.3 and 2.2.4
+state only what differs.
+
+## Cells, figures and what to say
+
+Figure links as in `compile.md`: `{{ "/assets/media/synthetic/<name with %20 for spaces>" | relative_url }}`.
+
+### 2 / 2.1 / 2.1.1 Indicator correlations — `correlate_synthetic_indicators.json`
+
+Figure: `2.1.1 Spearman and Pearson indicator correlations.png` (matrix of the 7 indicators).
+
+- c-org – n-tot: 0.91 (Spearman) / 0.92 (Pearson): same organic source, the notebook's example.
+- Texture: sand – silt −0.89, sand – clay −0.78/−0.77. **Explain why**: clay + silt + sand = 100 %, so
+  the fractions are forced to correlate negatively (closure of compositional data). This is a property of
+  the data, not a soil process; models of one fraction will partly carry the others.
+- pH – clay +0.58/+0.54, pH – c-org −0.49/−0.50; ec correlates moderately with n-tot (0.53/0.57).
+- Note for the reader: the axis labels show `log(…)` for c-org, n-tot and ec; that applies to the
+  Pearson (upper) triangle; the Spearman values are the same with or without the log.
+- Use: strongly correlated indicators can be predicted from each other or share spectral features;
+  check this before trusting a model of one of them.
+
+### 2.2 Correlation between spectra and indicators (intro)
+
+Keep the notebook's point: correlations with raw bands, then with derivatives and PCA, which often reveal
+more. Add one analogy-free sentence on why: raw absorbance is dominated by overall brightness and
+baseline shifts; derivatives remove offset (1st) and slope (2nd) and leave absorption features.
+
+### 2.2.1 Raw bands — `correlate_synthetic_band_spectrum.json`
+
+Figure: `2.2.1 Raw spectral bands versus indicators.png`.
+
+- Flat curves: every indicator has roughly the same r across the whole spectrum (c-org and n-tot
+  ≈ 0.45 everywhere, peak 0.56/0.62 at 600–610 nm; pH ≈ −0.3, strongest at 1720–1730 nm; clay ≈ −0.25;
+  ec ≈ 0.2). That is the signature of **brightness (albedo)**, not of specific absorption: darker soils
+  have more organic matter.
+- The dips at about 1410, 1910 and 2210 nm are the water/OH and clay-mineral absorption regions.
+- Conclusion: raw bands tell you little about *where* the information is; go to derivatives.
+
+### 2.2.2 First derivative — `correlate_synthetic_first-derivative_spectrum.json`
+
+Figures: `2.2.2 Spectra first derivative versus indicators d1.png` (input spectra and their first
+derivative, drawn by `spectra_derivative`), then
+`2.2.2 Spectra first derivative versus indicators correlation.png`.
+
+- Much stronger and band-specific: c-org 0.73/0.80 at d2255, n-tot 0.62/0.71 at d2255, pH 0.74/0.73 and
+  clay 0.65/0.59 at d2325, ec ≈ 0.3–0.34. In the visible (600–800 nm) c-org and n-tot reach about −0.6.
+- Derivative columns are named by the midpoint wavelength (`d2255` = between 2250 and 2260 nm).
+
+### 2.2.3 Second derivative — `correlate_synthetic_second-derivative_spectrum.json`
+
+Figures: `2.2.3 Spectra second derivative versus indicators d2.png`, then
+`2.2.3 Spectra second derivative versus indicators correlation.png`.
+
+- Peaks: c-org −0.74/−0.75 at 1720–1730 nm, n-tot −0.67/−0.71 at 2050–2060 nm, pH 0.73/0.63 at
+  2270–2310 nm, clay 0.60 at 1450 nm (Spearman) / −0.54 at 1910 nm (Pearson), ec 0.37/0.44.
+- **Caution, say it plainly**: the curves alternate sign between neighbouring bands. The second
+  derivative amplifies noise, and the 10 nm spectra are not smoothed first, so single-band peaks are
+  fragile (Spearman and Pearson pick different bands for n-tot, pH and clay). Smooth before deriving
+  (the filter processes on the [Preprocess] page) and trust regions, not single bands.
+
+### 2.2.4 PCA — `correlate_synthetic_pca_spectrum.json`
+
+Figures: `2.2.4 Spectra PCA versus indicators pca.png` (spectra and their 10 component scores; the
+title reports the explained variance), then `2.2.4 Spectra PCA versus indicators correlation.png`.
+
+- x-axis is the component number, not wavelength. Strongest: c-org and n-tot with pc1 (0.48/0.52), clay
+  with pc3 (0.42/0.38), pH with pc5 (−0.46/−0.44), ec weak (pc10, −0.22).
+- Correlations are weaker than with the derivatives. Explain why: PCA is **unsupervised**: it orders
+  components by spectral variance, not by relevance to any indicator, so the information an indicator
+  needs can be spread over several components. Supervised methods (PLS, band selection on the
+  Preprocess and Model pages) use the indicator.
+- Why a spectrum plot and not the matrix for PCA: the matrix would spend most cells on component ×
+  component pairs, which are ~0 by construction (components are uncorrelated). The matrix still works
+  (`feature_array: [..., "pc*"]`) if you want the indicator × indicator block beside them; mention in one
+  sentence.
+
+### Summary table (end of page)
+
+A short table of the best |r| per indicator for raw / d1 / d2 / PCA (Pearson is enough), taken from the
+printed tables in the notebook outputs, so the reader sees the gain from derivatives at a glance.
+
+## Fix, do not copy
+
+The notebook markdown has typos and two wrong cell numbers; write correct text in the docs:
+"idnicators", "obviosly", "abosrbance", "derivatve", "transfomration", "applis"; under 2.2.2 the text says
+"Cell 2.2.3 extract the first derivative" (should be 2.2.2); "extract" → "extracts".
+
+## Out of scope / ask the user
+
+- Do not add the two processes to the LUCAS 2009 reference pages (`_lucas_2009/machine_learning/plot_data.md`)
+  unless asked; mention it as an open question in your summary.
+- Do not mention the AI4SH project or its data (CLAUDE.md rule).
+
+## When done
+
+Serve locally (`notes/local_serve_cmd.txt`), check all 8 images render and the nav order, then append a
+dated work log to the end of this file (what was written, files changed).
