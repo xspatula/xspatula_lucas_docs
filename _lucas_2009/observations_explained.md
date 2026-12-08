@@ -161,8 +161,7 @@ value below is a single number, stored in `observation.observation_measurement`.
 
 Missing, invalid (negative, or zero where zero is not a real result) or excluded values are
 omitted from that row's parameters, and values below the detection limit (e.g. `<6`) are written
-as half the limit — see [Data cleaning][data_cleaning]. The `@`-prefixed indicator keys are thus
-optional, not fixed-width.
+as half the limit — see [Data cleaning][data_cleaning].
 
 | CSV column | Parameter | Indicator | Unit |
 |---|---|---|---|
@@ -186,7 +185,7 @@ strings, non-numeric values, unregistered keys) see [The `@` prefix](#the--prefi
 ## Derived soil texture classes
 
 After a laboratory observation's `@` values are written to `observation_measurement`, the loader
-derives soil texture classes from the same `@clay`, `@silt` and `@sand` values and stores them.
+derives soil texture classes from the same `@clay`, `@silt` and `@sand` values.
 There is no extra notebook cell or process file: it happens inside the normal lab-observation load
 (**3.4.2**, 2015: **4.4.2** in `insert_lucas_data.ipynb`).
 

@@ -20,8 +20,7 @@ of the notebook `insert_lucas_data.ipynb`. For the detail behind each step, foll
   `campaign.xlsx` already registers the campaigns `lucas european union` and
   `biogeo16 european union` (see
   [Dataset metadata explained][dataset_meta_campaign]), and the utility spreadsheets already hold
-  the `lucas wetlab 2015` provision and the `@ec` indicator. If you ran notebook blocks 1 and 2
-  before these rows existed, run them again.
+  the `lucas wetlab 2015` provision. 
 - LUCAS 2009 does **not** have to be loaded first. But you need `LUCAS.SOIL_corr.csv` on disk
   for the texture backfill (below).
 

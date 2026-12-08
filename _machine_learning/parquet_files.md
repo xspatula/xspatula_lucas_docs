@@ -13,7 +13,7 @@ it and compile several selections into one project dataset.
 
 ## What a select process saves
 
-Two files with the same name (no `data-`/`params-` prefix):
+Two files with the same name:
 
 - `<name>.parquet`: the data, with the unit of each column embedded as column metadata.
 - `<name>.json`: the companion file, recording how the selection was made.

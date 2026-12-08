@@ -10,9 +10,9 @@ author_profile: false
 The first step of the machine learning pipeline: decide which samples and which data you need, check
 that there are enough of them, and pull them out of the database onto local disk. This page covers the
 selection. [Parquet files][parquet_files] covers what is saved and how to inspect and compile it, and
-[Plot data][plot_data] how to look at it.
+[Plot data][plot_data] how explore indicators, covariates and spectra and their correlations.
 
-Spectra, indicators (the targets you want to predict) and covariates (e.g. land cover, land use,
+Indicators (the targets you want to predict), spectra and covariates (e.g. land cover, land use,
 biogeographic region) are selected **separately**, each into its own tag-named Parquet file. A compile
 step then joins them on `sample_id` into the dataset that every later ML step works on.
 
@@ -44,7 +44,7 @@ All notebooks are under `xspatula_lucas/lucas/project_lucas_2009/`. Set
 
 | Notebook | Cells (process files under `project_lucas_2009/process/`) |
 |---|---|
-| `select_indicator_only.ipynb` | `select/select_list_lucas_indicator.json`, `select/select_save_lucas2009_indicator.json`, `inspect/inspect_latest_indicator_df.json`, `plot/plot_lucas2009_indicators.json` |
+| `select_indicator_only.ipynb` | `select/select_list_lucas_indicator.json`, `select/select_save_lucas2009_indicator.json`, `inspect/inspect_latest_indicator_df.json`, `plot/plot_lucas2009_indicators.json`, `correlation/correlate_lucas2009_indicators.json` |
 | `select_spectra_only.ipynb` | `select_lucas_spectra_2009_10nm.json`, then the four spectra plots |
 | `select_landscape_covariate_only.ipynb` | `select/select_list_lucas_indicator.json`, `select/select_save_lucas2009_covariate.json`, `plot/plot_covariate.json` |
 | `explore_select_data.ipynb` | the identify cell, the all-in-one `select_lucas_2009_10nm.json`, and all plots |

@@ -59,7 +59,7 @@ spectra) and the report `EUR26102EN.pdf` (survey methodology). Neither is read b
 
 ## 2. Configure and run the script
 
-The content of `LUCAS.SOIL_corr.csv` can not be loaded directly to the database. It must first be translated to a format that is understood by a defined process in the Xspatula LUCAS framework. It is possible to define a process for reading  `LUCAS.SOIL_corr.csv`, but it will be both complicated and not useful for anything else. The script `lucas_2009_to_xspatula.py` instead translates `LUCAS.SOIL_corr.csv` to generic processes that are already defined as part of the `xspatula_lucas` project.
+The content of `LUCAS.SOIL_corr.csv` can not be loaded directly to the database. It must first be translated to a format that is understood by a defined process in the Xspatula LUCAS framework. It is possible to define a process for reading  `LUCAS.SOIL_corr.csv`, but it will be both complicated and not useful for anything else. The script `lucas_2009_to_xspatula.py` instead translates the LUCAS 2009 downloaded data to generic processes that are already defined as part of the `xspatula_lucas` project.
 
 **Path**: `xspatula_lucas/lucas/prepare_lucas_data/lucas_2009_to_xspatula.py`
 
@@ -83,8 +83,7 @@ Open it and check these constants before running:
 | `BIOGEO_SAMPLING_LOG_NAME` / `BIOGEO_SAMPLING_LOG_TAG` / `BIOGEO_PROVISION` | Sampling log and provision for BIOGEO16 | `biogeo16 european union 2016` / `biogeo16_eu_2016` / `compilation` |
 | `SPECTROMETER_PROVISION_ID` / `SPECTROMETER_SERIAL` | Spectrometer FK values | `foss-xds-rca` / `lucas 2009` |
 
-The naming constants must match what the framework composes. The script no longer writes a `name`
-for the sampling log and observation logs: the framework auto names them from the campaign,
+The naming constants must match what the framework composes. The framework auto names them from the campaign,
 the `datetime_tag` (`2009`, written into the sampling log record by the script) and the
 provision. The sampling log record refers to its campaign by `CAMPAIGN_TAG`, and the observation
 logs refer to the sampling log by `SAMPLING_LOG_TAG`. The name constants are still needed because

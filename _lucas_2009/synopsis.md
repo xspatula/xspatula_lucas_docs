@@ -14,7 +14,7 @@ This is the full walkthrough for first loading the LUCAS 2009 soil sampling camp
 - A running Xspatula database — see [Setup DB][setup_db] on the core docs site if you don't have one yet.
 - The `xspatula_lucas` python integrated database cloned locally, with its conda environment created — see
   the [repository README](https://github.com/xspatula/xspatula_lucas).
-- A [scheme file](https://xspatula.github.io/xspatula_core_docs/framework/scheme_file/) pointing at your database, e.g. `xspatula_lucas/lucas/scheme_lucas.json`.
+- A [scheme file](https://xspatula.github.io/xspatula_core_docs/framework/scheme_file/) pointing at your database and holding your database access credentials.
 
 ## Dump once, restore in minutes
 
@@ -73,8 +73,7 @@ Step 2 prepares the downloaded LUCAS data from step 1.
 Steps 3–5 are the numbered blocks of one notebook,
 `xspatula_lucas/lucas/import_data/insert_lucas_data.ipynb`. Run them in this order — later blocks
 have foreign-key dependencies on earlier ones (utility catalogues first, since even the dataset
-metadata references them). The pages of this site name each cell by its number and title, e.g.
-**3.4.1 Load LUCAS 2009 laboratory observation log**.
+metadata references them). The pages of this site name each cell by its number and title, e.g. "3.4.1 Load LUCAS 2009 laboratory observation log".
 
 **Running a part of the notebook.** The notebook runs clean from top to bottom and loads the whole
 database, LUCAS 2009 and 2015, in a single run. To skip a cell, remove the `#` in front of its
@@ -133,7 +132,7 @@ LUCAS 2015 follows the same four steps, with block 4 of the notebook — see [LU
 
 - [Select data][select_data] — count samples, filter by class and pull a working subset to local disk
 - [Parquet files][parquet_files] — what a selection saves; inspect and compile
-- [Plot data][plot_data] — indicator, class and spectra plots
+- [Plot data][plot_data] — indicator, class and spectra plots; correlation plots
 - [ML preprocessing][ml_preprocess] — clean, transform, and select bands; the full catalogue of
   available algorithms and how output is chained
 - [ML modeling][ml_model] — train and evaluate regressors, and the full list of available Machine Learning models

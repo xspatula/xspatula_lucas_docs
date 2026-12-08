@@ -11,8 +11,7 @@ Reference page — not required reading to complete the [Insert utility][insert_
 only if you want to know exactly which catalogue tables each of its four cells inserts, and
 which ones are disabled by default.
 
-**Path**: `xspatula_lucas/lucas/import_data/insert_lucas_data.ipynb`, block **1. Utilities** —
-the four sections below are cells 1.1–1.4.
+**Path**: `xspatula_lucas/lucas/import_data/insert_lucas_data.ipynb`, block 1. Utilities, cells 1.1–1.4.
 
 Each cell runs a `job_file`, which points at a pilot `.txt` file — a plain-text, ordered list of
 per-table process files. Every entry is a single `insert_tabular_data` call: read one Excel file,
@@ -62,11 +61,6 @@ follow the plain `xxx_id__yyy` convention, the `foreign_key` table from step 1; 
 classes are computed from clay, silt and sand while the lab observations load — see
 [Derived soil texture classes][obs_texture].
 
-**Shipped disabled** (commented out in the pilot file): `quantity_default_unit`. No
-`classification_species` records are defined yet — the predefined `unknown` species and the
-names copied down from genus (see below) are all there is. A few `# LEFT TODO` placeholders mark
-catalogues with no Excel file yet (image, spectroscopy method, analysis method translate).
-
 **Classification hierarchy note**: when you add a `classification_order` (e.g. `soil`), the same
 name is automatically copied down to family/genus/species so foreign keys further down the
 hierarchy always resolve even before you've defined anything more specific — you can always widen
@@ -99,7 +93,7 @@ each register the four derived texture indicators with analysis method `derived`
 **Active by default** (3 inserts, in this order): `biogeo16` → `landuse`, `landcover`
 
 `biogeo16` holds the EEA biogeographic region names that the BIOGEO16 observations in
-[Load LUCAS 2009][load_lucas_2009] resolve against (`biogeo16.xlsx` has a `tag` column).
+[Load LUCAS 2009][load_lucas_2009] resolve against.
 
 ### Land cover and land use: one ranked table per scheme
 
