@@ -60,23 +60,23 @@ Removed 149 outlier values across 3 indicators.
 
 **An outlier is set to missing for that indicator only.** The sample stays, with its spectrum and its other indicators.
 
-![Indicator outliers at threshold 0.025]({{ "/assets/media/synthetic/2.1%20Indicator%20outliers%200.025.png" | relative_url }})
+[![Indicator outliers at threshold 0.025]({{ "/assets/media/synthetic/2.1%20Indicator%20outliers%200.025.png" | relative_url }})]({{ "/assets/media/synthetic/2.1%20Indicator%20outliers%200.025.png" | relative_url }})
 
 For comparison, the default threshold 0.05 flags twice as many:
 
-![Indicator outliers at threshold 0.05]({{ "/assets/media/synthetic/2.1%20Indicator%20outliers%200.05.png" | relative_url }})
+[![Indicator outliers at threshold 0.05]({{ "/assets/media/synthetic/2.1%20Indicator%20outliers%200.05.png" | relative_url }})]({{ "/assets/media/synthetic/2.1%20Indicator%20outliers%200.05.png" | relative_url }})
 
 ## 2.2 SNV scatter correction
 
 **Process file**: `process/ml_preprocess/2_scatter_correction_snv.json`, `"scaler": ["snv"]`. Standard normal variate removes differences in overall level and slope between spectra caused by particle size and packing, not by chemistry.
 
-![SNV scatter correction]({{ "/assets/media/synthetic/2.2%20SNV%20scatter%20correction.png" | relative_url }})
+[![SNV scatter correction]({{ "/assets/media/synthetic/2.2%20SNV%20scatter%20correction.png" | relative_url }})]({{ "/assets/media/synthetic/2.2%20SNV%20scatter%20correction.png" | relative_url }})
 
 ## 2.3 Meancentring
 
 **Process file**: `process/ml_preprocess/3_meancentring.json`, `"method": "meancentring"`. Subtracts the mean spectrum, so the models see the differences between samples.
 
-![Meancentring]({{ "/assets/media/synthetic/2.3%20Meancentring.png" | relative_url }})
+[![Meancentring]({{ "/assets/media/synthetic/2.3%20Meancentring.png" | relative_url }})]({{ "/assets/media/synthetic/2.3%20Meancentring.png" | relative_url }})
 
 If you answer `n` at 2.2, meancentring runs on the uncorrected spectra, and the plot shows it.
 

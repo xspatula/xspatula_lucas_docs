@@ -61,11 +61,11 @@ Notebooks 6–8 are identical apart from the covariate.
 
 **5.1 Train and test with biogeo16** (`process/covariate_biogeo16/regression_modeling_biogeo16.json`). Models go to `models/synthetic_calibration_10nm.olif.snv.mc_cv-biogeo16_tt/`.
 
-![Train and test with biogeo16]({{ "/assets/media/synthetic/5.1%20Train%20and%20test%20with%20biogeo16.png" | relative_url }})
+[![Train and test with biogeo16]({{ "/assets/media/synthetic/5.1%20Train%20and%20test%20with%20biogeo16.png" | relative_url }})]({{ "/assets/media/synthetic/5.1%20Train%20and%20test%20with%20biogeo16.png" | relative_url }})
 
 **5.2 Independent validation** (`process/covariate_biogeo16/predict_validation_biogeo16.json`) predicts with both model sets. The prediction file has columns `<indicator>__<regressor>_tt` (spectra only) and `<indicator>__<regressor>+biogeo16_tt` (with the covariate); the plot has one row per model set.
 
-![Independent validation, spectra only and spectra + biogeo16]({{ "/assets/media/synthetic/5.2%20Independent%20validation-%20spectra%20only%20and%20spectra%20+%20biogeo16.png" | relative_url }})
+[![Independent validation, spectra only and spectra + biogeo16]({{ "/assets/media/synthetic/5.2%20Independent%20validation-%20spectra%20only%20and%20spectra%20+%20biogeo16.png" | relative_url }})]({{ "/assets/media/synthetic/5.2%20Independent%20validation-%20spectra%20only%20and%20spectra%20+%20biogeo16.png" | relative_url }})
 
 **5.3 Compare** prints r² and RMSE for both model sets on the samples both could predict, with `change` = with covariate − spectra only (a negative RMSE change is better), then the RMSE per group:
 
@@ -110,7 +110,7 @@ Change in independent r² when the covariate is added (spectra + covariate − s
 | | randfor | +0.004 | −0.006 | −0.042 | **+0.240** |
 | | cubist | −0.005 | −0.071 | −0.024 | **+0.099** |
 
-![Independent validation, spectra only and spectra + texture]({{ "/assets/media/synthetic/8.2%20Independent%20validation-%20spectra%20only%20and%20spectra%20+%20texture.png" | relative_url }})
+[![Independent validation, spectra only and spectra + texture]({{ "/assets/media/synthetic/8.2%20Independent%20validation-%20spectra%20only%20and%20spectra%20+%20texture.png" | relative_url }})]({{ "/assets/media/synthetic/8.2%20Independent%20validation-%20spectra%20only%20and%20spectra%20+%20texture.png" | relative_url }})
 
 Plots for the other covariates:
 [6.1 landcover, train/test][f61] · [6.2 landcover, validation][f62] ·

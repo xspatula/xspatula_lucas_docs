@@ -82,7 +82,7 @@ One process can correlate any number of features and return both Spearman and Pe
 
 With both methods on, you get one matrix: **Spearman below, Pearson above the diagonal**. The coefficients are written in the cells for up to 20 features. The cell also prints both tables.
 
-![Spearman (lower) and Pearson (upper) correlation of the 7 indicators]({{ "/assets/media/synthetic/2.1.1%20Spearman%20and%20Pearson%20indicator%20correlations.png" | relative_url }})
+[![Spearman (lower) and Pearson (upper) correlation of the 7 indicators]({{ "/assets/media/synthetic/2.1.1%20Spearman%20and%20Pearson%20indicator%20correlations.png" | relative_url }})]({{ "/assets/media/synthetic/2.1.1%20Spearman%20and%20Pearson%20indicator%20correlations.png" | relative_url }})
 
 - **c-org – n-tot**: 0.91 (Spearman) / 0.92 (Pearson). Same organic source, as expected.
 - **Texture**: sand – silt −0.89, sand – clay −0.78 / −0.77. Clay + silt + sand = 100 %, so the fractions are *forced* to correlate negatively. This is the closure of compositional data, a property of the numbers and not a soil process. A model of one fraction will partly carry the others.
@@ -135,7 +135,7 @@ Cell 2.2.1 correlates the raw absorbance bands with five indicators: c-org, n-to
 }
 ```
 
-![Correlation of raw absorbance bands with five indicators]({{ "/assets/media/synthetic/2.2.1%20Raw%20spectral%20bands%20versus%20indicators.png" | relative_url }})
+[![Correlation of raw absorbance bands with five indicators]({{ "/assets/media/synthetic/2.2.1%20Raw%20spectral%20bands%20versus%20indicators.png" | relative_url }})]({{ "/assets/media/synthetic/2.2.1%20Raw%20spectral%20bands%20versus%20indicators.png" | relative_url }})
 
 - The curves are **flat**: each indicator has roughly the same r across the whole spectrum. c-org and n-tot sit at about 0.45 everywhere, peaking at 0.56 / 0.62 around 600–610 nm; pH is about −0.3 (strongest −0.37 at 1720–1730 nm); clay about −0.25; ec about 0.2.
 - A flat curve is the signature of **brightness (albedo)**, not of a specific absorption: darker samples have more organic matter.
@@ -189,11 +189,11 @@ This `previous` chaining is how all preprocessing steps pass data on; see [How o
 
 The derivative process first plots the input spectra and their first derivative:
 
-![Input spectra and their first derivative]({{ "/assets/media/synthetic/2.2.2%20Spectra%20first%20derivative%20versus%20indicators%20d1.png" | relative_url }})
+[![Input spectra and their first derivative]({{ "/assets/media/synthetic/2.2.2%20Spectra%20first%20derivative%20versus%20indicators%20d1.png" | relative_url }})]({{ "/assets/media/synthetic/2.2.2%20Spectra%20first%20derivative%20versus%20indicators%20d1.png" | relative_url }})
 
 Then the correlation spectrum:
 
-![Correlation of the first derivative with five indicators]({{ "/assets/media/synthetic/2.2.2%20Spectra%20first%20derivative%20versus%20indicators%20correlation.png" | relative_url }})
+[![Correlation of the first derivative with five indicators]({{ "/assets/media/synthetic/2.2.2%20Spectra%20first%20derivative%20versus%20indicators%20correlation.png" | relative_url }})]({{ "/assets/media/synthetic/2.2.2%20Spectra%20first%20derivative%20versus%20indicators%20correlation.png" | relative_url }})
 
 - The correlations are **much stronger and band-specific**: c-org 0.73 / 0.81 and n-tot 0.62 / 0.71 at d2255; pH 0.74 / 0.73 and clay 0.65 / 0.59 at d2325; ec only 0.30–0.34.
 - In the visible (600–800 nm) c-org and n-tot reach about −0.6.
@@ -205,9 +205,9 @@ Cell 2.2.3 does the same with the second derivative.
 
 **Process file**: `process/correlation/correlate_synthetic_second-derivative_spectrum.json`. Identical to 2.2.2 except `"derivative": 2`; the saved dataframe is `synthetic_calibration_10nm.d2.parquet`.
 
-![Input spectra and their second derivative]({{ "/assets/media/synthetic/2.2.3%20Spectra%20second%20derivative%20versus%20indicators%20d2.png" | relative_url }})
+[![Input spectra and their second derivative]({{ "/assets/media/synthetic/2.2.3%20Spectra%20second%20derivative%20versus%20indicators%20d2.png" | relative_url }})]({{ "/assets/media/synthetic/2.2.3%20Spectra%20second%20derivative%20versus%20indicators%20d2.png" | relative_url }})
 
-![Correlation of the second derivative with five indicators]({{ "/assets/media/synthetic/2.2.3%20Spectra%20second%20derivative%20versus%20indicators%20correlation.png" | relative_url }})
+[![Correlation of the second derivative with five indicators]({{ "/assets/media/synthetic/2.2.3%20Spectra%20second%20derivative%20versus%20indicators%20correlation.png" | relative_url }})]({{ "/assets/media/synthetic/2.2.3%20Spectra%20second%20derivative%20versus%20indicators%20correlation.png" | relative_url }})
 
 - Peaks: c-org −0.74 / −0.75 at 1720–1730 nm, n-tot −0.67 / −0.71 at 2050–2060 nm, pH 0.73 / 0.63 at 2270–2310 nm, clay 0.60 at 1450 nm (Spearman) but −0.54 at 1910 nm (Pearson), ec 0.37 / 0.44.
 
@@ -237,9 +237,9 @@ It saves `synthetic_calibration_10nm.pca10.parquet`. The figure shows the input 
 
 The correlation is computed on the training samples only, but the PCA itself is fitted on all 2000 spectra, test samples included. That is harmless here: PCA is unsupervised and uses no indicator values. The final model refits the PCA on the training samples only (see [Model][model]).
 
-![Input spectra and their 10 principal component scores]({{ "/assets/media/synthetic/2.2.4%20Spectra%20PCA%20versus%20indicators%20pca.png" | relative_url }})
+[![Input spectra and their 10 principal component scores]({{ "/assets/media/synthetic/2.2.4%20Spectra%20PCA%20versus%20indicators%20pca.png" | relative_url }})]({{ "/assets/media/synthetic/2.2.4%20Spectra%20PCA%20versus%20indicators%20pca.png" | relative_url }})
 
-![Correlation of the principal components with five indicators]({{ "/assets/media/synthetic/2.2.4%20Spectra%20PCA%20versus%20indicators%20correlation.png" | relative_url }})
+[![Correlation of the principal components with five indicators]({{ "/assets/media/synthetic/2.2.4%20Spectra%20PCA%20versus%20indicators%20correlation.png" | relative_url }})]({{ "/assets/media/synthetic/2.2.4%20Spectra%20PCA%20versus%20indicators%20correlation.png" | relative_url }})
 
 - The x-axis is the **component number**, not wavelength.
 - Strongest: c-org and n-tot with pc1 (0.48 / 0.52), clay with pc3 (0.42 / 0.38), pH with pc5 (−0.46 / −0.44); ec is weak (pc10, −0.22).
@@ -276,9 +276,9 @@ Cell 2.2.5 compresses the raw spectra with a discrete wavelet transform and corr
 
 It saves `synthetic_calibration_10nm.wt3.parquet`, with columns `wt1` … `wt32`. The first figure shows the input spectra and the 32 approximation coefficients (block `A3`):
 
-![Input spectra and their 32 wavelet approximation coefficients]({{ "/assets/media/synthetic/2.2.5%20Spectra%20wavelet%20versus%20indicators%20wavelet.png" | relative_url }})
+[![Input spectra and their 32 wavelet approximation coefficients]({{ "/assets/media/synthetic/2.2.5%20Spectra%20wavelet%20versus%20indicators%20wavelet.png" | relative_url }})]({{ "/assets/media/synthetic/2.2.5%20Spectra%20wavelet%20versus%20indicators%20wavelet.png" | relative_url }})
 
-![Correlation of the wavelet coefficients with five indicators]({{ "/assets/media/synthetic/2.2.5%20Spectra%20wavelet%20versus%20indicators%20correlation.png" | relative_url }})
+[![Correlation of the wavelet coefficients with five indicators]({{ "/assets/media/synthetic/2.2.5%20Spectra%20wavelet%20versus%20indicators%20correlation.png" | relative_url }})]({{ "/assets/media/synthetic/2.2.5%20Spectra%20wavelet%20versus%20indicators%20correlation.png" | relative_url }})
 
 - **Compression, not new information.** With `details: 0` only the approximation coefficients are kept. They are a smoothed, down-sampled copy of the spectrum: the wavelet figure looks like the input spectra squeezed to 32 points, and the correlation curves are a coarse copy of the raw-band curves in 2.2.1.
 - The x-axis is the **coefficient index**, not nm. The coefficients run in wavelength order (`wt1` at the short-wave end), but each is a weighted average of about 8 neighbouring bands, and edge padding adds a few coefficients at both ends. Do not convert indices to wavelengths.

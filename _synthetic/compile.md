@@ -71,17 +71,17 @@ Same process, `process/compile/compile_validation.json`, with `sampling_log: syn
 
 `plot_indicators` draws box plots and histograms of the 7 indicators. With `"transformation": "standard"` it shows them as the models will see them: **c-org, n-tot and ec are log-transformed**, because they are strongly right-skewed. Removing outliers does not remove the skew; the transformation does. In the figures below c-org, n-tot and ec are plotted as natural-log (ln) values.
 
-![Box plots of the calibration indicators]({{ "/assets/media/synthetic/1.3%20Look%20at%20the%20calibration%20data%20box.png" | relative_url }})
+[![Box plots of the calibration indicators]({{ "/assets/media/synthetic/1.3%20Look%20at%20the%20calibration%20data%20box.png" | relative_url }})]({{ "/assets/media/synthetic/1.3%20Look%20at%20the%20calibration%20data%20box.png" | relative_url }})
 
-![Histograms of the calibration indicators]({{ "/assets/media/synthetic/1.3%20Look%20at%20the%20calibration%20data%20indicators.png" | relative_url }})
+[![Histograms of the calibration indicators]({{ "/assets/media/synthetic/1.3%20Look%20at%20the%20calibration%20data%20indicators.png" | relative_url }})]({{ "/assets/media/synthetic/1.3%20Look%20at%20the%20calibration%20data%20indicators.png" | relative_url }})
 
 `plot_spectra` draws 100 spectra, raw and after the two preprocessing steps of the next page (SNV, then meancentring), so you can see what they do before you run them:
 
-![Raw absorbance spectra]({{ "/assets/media/synthetic/1.3%20Look%20at%20the%20calibration%20data%20spectra%20raw.png" | relative_url }})
+[![Raw absorbance spectra]({{ "/assets/media/synthetic/1.3%20Look%20at%20the%20calibration%20data%20spectra%20raw.png" | relative_url }})]({{ "/assets/media/synthetic/1.3%20Look%20at%20the%20calibration%20data%20spectra%20raw.png" | relative_url }})
 
-![SNV-corrected spectra]({{ "/assets/media/synthetic/1.3%20Look%20at%20the%20calibration%20data%20spectra%20snv.png" | relative_url }})
+[![SNV-corrected spectra]({{ "/assets/media/synthetic/1.3%20Look%20at%20the%20calibration%20data%20spectra%20snv.png" | relative_url }})]({{ "/assets/media/synthetic/1.3%20Look%20at%20the%20calibration%20data%20spectra%20snv.png" | relative_url }})
 
-![Meancentred spectra]({{ "/assets/media/synthetic/1.3%20Look%20at%20the%20calibration%20data%20spectra%20mc.png" | relative_url }})
+[![Meancentred spectra]({{ "/assets/media/synthetic/1.3%20Look%20at%20the%20calibration%20data%20spectra%20mc.png" | relative_url }})]({{ "/assets/media/synthetic/1.3%20Look%20at%20the%20calibration%20data%20spectra%20mc.png" | relative_url }})
 
 See [Plot data][lucas_plot] for all plot options.
 

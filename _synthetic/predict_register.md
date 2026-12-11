@@ -47,7 +47,7 @@ All 16 models predict the 300 **unprocessed** validation spectra. The validation
 
 Clay has 230 samples because texture is missing for the rest.
 
-![Independent validation, all models]({{ "/assets/media/synthetic/4.1%20Independent%20validation,%20all%20models.png" | relative_url }})
+[![Independent validation, all models]({{ "/assets/media/synthetic/4.1%20Independent%20validation,%20all%20models.png" | relative_url }})]({{ "/assets/media/synthetic/4.1%20Independent%20validation,%20all%20models.png" | relative_url }})
 
 Output in `data/predictions/synthetic_validation_10nm/`: `_pred.parquet` (one column `<indicator>__<regressor>_tt` per model) and `_pred.json` (models, sha256, metrics). See [Predict and register][lucas_predict].
 
@@ -150,7 +150,7 @@ independent metrics added to the registry for "synthetic_c-org_plsr" (independen
 c-org__plsr_tt  independent: n=300  r2=0.822  rmse=23.715  rpiq=1.027
 ```
 
-![Prediction with the registered model]({{ "/assets/media/synthetic/4.4%20Predict%20with%20the%20registered%20model.png" | relative_url }})
+[![Prediction with the registered model]({{ "/assets/media/synthetic/4.4%20Predict%20with%20the%20registered%20model.png" | relative_url }})]({{ "/assets/media/synthetic/4.4%20Predict%20with%20the%20registered%20model.png" | relative_url }})
 
 Output in `data/predictions/synthetic_validation_10nm_registered/`.
 

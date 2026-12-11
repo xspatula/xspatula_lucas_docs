@@ -78,7 +78,7 @@ The names in the list are the values you can give in 3.2: `"default"` means the 
 
 Output, per model, in `models/synthetic_calibration_10nm.olif.snv.mc_tt/`: a `.joblib` file (the fitted pipeline) and a `.manifest.json` (what went into it), plus observed-versus-predicted plots of the test samples.
 
-![Observed versus predicted, test samples, 16 models]({{ "/assets/media/synthetic/3.2%20Train%20and%20test.png" | relative_url }})
+[![Observed versus predicted, test samples, 16 models]({{ "/assets/media/synthetic/3.2%20Train%20and%20test.png" | relative_url }})]({{ "/assets/media/synthetic/3.2%20Train%20and%20test.png" | relative_url }})
 
 Regressors, the train/test split and the refitted preprocessing are explained in [ML modeling][lucas_model].
 
